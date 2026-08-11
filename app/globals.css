@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/*
+  tonaribito design tokens
+  ------------------------
+  ブランドカラーは公式ロゴ（public/brand/logo-3-*.png）から抽出した実測値。
+  brand      #0086CC : ロゴのブルー。面・図形・大きな文字に使用。
+  brand-600  #0578B7 : 白背景でコントラスト比 4.80 → 本文リンク・ボタン背景に使用可。
+  brand-700  #046A9F : hover / 小さめの文字。
+  ロゴのグレー #9EA0A2 は装飾専用（文字色には使わない）。
+*/
+@theme {
+  --color-brand: #0086cc;
+  --color-brand-50: #f3f9fe;
+  --color-brand-100: #e4f1fb;
+  --color-brand-200: #c9e4f7;
+  --color-brand-300: #9ed0f0;
+  --color-brand-400: #4fa9dd;
+  --color-brand-500: #0086cc;
+  --color-brand-600: #0578b7;
+  --color-brand-700: #046a9f;
+  --color-brand-800: #045c8a;
+  --color-brand-900: #0b4f72;
+
+  --color-ink: #16303d;
+  --color-ink-soft: #3f5c6b;
+  --color-ink-muted: #55707e;
+  --color-line: #dfeaf2;
+  --color-mist: #f4f9fd;
+
+  --shadow-soft:
+    0 1px 2px rgba(22, 48, 61, 0.04), 0 12px 32px -18px rgba(5, 134, 204, 0.28);
+  --shadow-glass:
+    0 1px 1px rgba(255, 255, 255, 0.6) inset,
+    0 2px 6px -2px rgba(22, 48, 61, 0.06),
+    0 24px 60px -32px rgba(5, 134, 204, 0.35);
+  --shadow-lift:
+    0 1px 1px rgba(255, 255, 255, 0.6) inset,
+    0 6px 14px -6px rgba(22, 48, 61, 0.1),
+    0 36px 80px -40px rgba(5, 134, 204, 0.45);
+
+  --radius-card: 1.75rem;
+  --radius-panel: 2.25rem;
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-zen-kaku), "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --font-en: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: var(--color-ink);
+    font-feature-settings: "palt" 1;
+    line-height: 1.9;
+    letter-spacing: 0.01em;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.45;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+
+  /* Safari の details マーカーを消す（list-none だけでは残る） */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* 半透明のカード。背景の円がうっすら透けることで「包まれている」印象をつくる。 */
+@utility glass {
+  background-color: color-mix(in oklab, white 76%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid color-mix(in oklab, white 85%, var(--color-brand-200));
+  box-shadow: var(--shadow-glass);
+}
+
+@utility glass-quiet {
+  background-color: color-mix(in oklab, white 62%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in oklab, white 70%, var(--color-brand-200));
+  box-shadow: var(--shadow-soft);
+}
+
+/* 読みやすい行長（日本語 34〜38文字前後）を保つための本文幅 */
+@utility measure {
+  max-width: 34em;
+}
+
+@utility measure-wide {
+  max-width: 44em;
+}
+
+/* スクロール時のフェード。JS 無効時は noscript の style で常に表示する。 */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -3.5%, 0) scale(1.06);
+  }
+}
+
+@keyframes drift-alt {
+  from {
+    transform: translate3d(0, 2%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(1.5%, -2%, 0) scale(0.97);
+  }
+}
+
+.animate-drift {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.animate-drift-alt {
+  animation: drift-alt 34s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-drift,
+  .animate-drift-alt {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
